@@ -1,0 +1,43 @@
+{
+  "name": "marsic-cleanup",
+  "productName": "Marsic Cleanup",
+  "version": "1.0.0",
+  "description": "Finds what fills the disk of a developer's Mac and deletes what you tick",
+  "author": "Tien Nguyen",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
+    "dev": "electron .",
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "npm test && APPLE_KEYCHAIN_PROFILE=${APPLE_KEYCHAIN_PROFILE:-gonext-notary} electron-builder --mac dmg --arm64 --publish never && bash scripts/notarize-dmg.sh",
+    "dist:unsigned": "npm test && electron-builder --mac dmg --arm64 --publish never -c.mac.identity=- -c.mac.notarize=false -c.mac.hardenedRuntime=false"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "cc.getmarsic.cleanup",
+    "files": ["main.js", "cleaner.js", "preload.cjs", "renderer.js", "index.html", "style.css", "package.json"],
+    "directories": { "output": "dist" },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["arm64"] }],
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.icns",
+      "identity": "Tien Nguyen (LH3MFXDHE5)",
+      "hardenedRuntime": true,
+      "notarize": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSDownloadsFolderUsageDescription": "Marsic Cleanup looks for old installers in your Downloads folder."
+      }
+    },
+    "dmg": { "artifactName": "Marsic-Cleanup-${version}-arm64.${ext}", "sign": true },
+    "npmRebuild": false,
+    "afterPack": "build/unique-uuid.cjs"
+  }
+}
